@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QFormLayout, QLa
                              QLineEdit, QPushButton, QMessageBox, QDialog, QTextEdit)
 
 from GUI.ConcreteElementsWindows.section_drawings import CompositeBendingDrawing
+from GUI.ConcreteElementsWindows.docs_link import DocsLink
 from GUI.ConcreteElementsWindows.report_buttons import ReportButtons
 
 
@@ -312,6 +313,7 @@ class Window(QWidget):
         self.izvestaj_dugmici = ReportButtons(
             self.napravi_izvestaj, lambda: 'Slozeno_savijanje_' + self.ime_grede())
         self.forma.addRow(self.izvestaj_dugmici)
+        self.forma.addRow(DocsLink('slozeno_savijanje.md'))
 
         self.slika = CompositeBendingDrawing(300, 560)
         glavni.addLayout(self.forma)

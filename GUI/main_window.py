@@ -42,6 +42,10 @@ PRORACUNI = [
          naziv='Utezanje zida',
          opis='Kontrola utezanja krajeva duktilnog zida.',
          modul='GUI.ConcreteElementsWindows.wall_bracing', slika=crtezi.WallBracingDrawing),
+    dict(kategorija='Beton', grupa='Potporne konstrukcije (EN 1997-1)',
+         naziv='Potporni zid',
+         opis='Naponi u tlu, preturanje, klizanje i armatura zida.',
+         modul='GUI.ConcreteElementsWindows.retaining_wall', slika=crtezi.RetainingWallDrawing),
 ]
 
 

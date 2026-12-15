@@ -2,6 +2,7 @@ import math
 import numpy as np
 from PyQt6.QtCore import Qt
 from GUI.ConcreteElementsWindows.section_drawings import ColumnBracingDrawing
+from GUI.ConcreteElementsWindows.docs_link import DocsLink
 from GUI.ConcreteElementsWindows.report_buttons import ReportButtons
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout,
                              QFormLayout, QLabel, QLineEdit, QPushButton,
@@ -234,6 +235,7 @@ class Window(QWidget):
         self.izvestaj_dugmici = ReportButtons(
             self.napravi_izvestaj, lambda: 'Utezanje_stuba_' + (self.ime_stuba_input.text().strip() or 'S1'))
         self.ulazni_podaci_layout.addRow(self.izvestaj_dugmici)
+        self.ulazni_podaci_layout.addRow(DocsLink('utezanje_stuba.md'))
 
         # ----------------------------------------------------
         # 2. SREDINA: Excel-like tabela za razmake bi [cm]

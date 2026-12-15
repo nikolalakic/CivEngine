@@ -5,6 +5,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout,
                              QFormLayout, QLabel, QLineEdit, QPushButton,
                              QComboBox, QMessageBox)
+from GUI.ConcreteElementsWindows.docs_link import DocsLink
 from GUI.ConcreteElementsWindows.report_buttons import ReportButtons
 
 
@@ -322,6 +323,7 @@ class Window(QWidget):
 
         self.izvestaj_dugmici = ReportButtons(self.napravi_izvestaj, 'Moment_nosivosti')
         self.form_layout.addRow(self.izvestaj_dugmici)
+        self.form_layout.addRow(DocsLink('moment_nosivosti.md'))
 
         main_layout.addLayout(self.form_layout)
         self.setLayout(main_layout)

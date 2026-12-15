@@ -1,0 +1,453 @@
+\BLOCK{include '_preamble.tex'}
+
+\begin{document}
+\maketitle
+
+%% ---- POCETAK PRORACUNA ----
+
+\subsection{Ulazni parametri}
+
+Sve sile i momenti su po dužnom metru zida.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|l|c|c|}
+\hline
+Oznaka & Opis & Vrednost & Jedinica \\
+\hline
+$h$ & Visina zida iznad stope & \VAR{m.h|n} & m \\
+\hline
+$t_b$ & Visina temeljne stope & \VAR{m.tb|n} & m \\
+\hline
+$t_s$ & Debljina zida u vrhu & \VAR{m.ts|n} & m \\
+\hline
+$b$ & Debljina zida u dnu & \VAR{m.b|n} & m \\
+\hline
+$b_t$ & Prepust stope ispred zida & \VAR{m.bt|n} & m \\
+\hline
+$B$ & Pretpostavljena širina temeljne stope & \VAR{m.B_uneto|n} & m \\
+\hline
+$D_f$ & Dubina fundiranja & \VAR{m.Df|n} & m \\
+\hline
+$\beta$ & Nagib terena iza zida & \VAR{m.beta_deg|n(1)} & $^\circ$ \\
+\hline
+$h_{w1}$ & Nivo podzemne vode od dna stope & \VAR{m.hw1|n} & m \\
+\hline
+\end{tabular}
+\caption{Geometrija potpornog zida \VAR{naziv|tex}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|l|c|c|}
+\hline
+Oznaka & Opis & Vrednost & Jedinica \\
+\hline
+$\gamma_{k1}$ & Zapreminska težina zasipa & \VAR{m.gama_k1|n} & kN/m$^3$ \\
+\hline
+$\phi_{k1}$ & Ugao unutrašnjeg trenja zasipa & \VAR{m.fi_k1|n(1)} & $^\circ$ \\
+\hline
+\BLOCK{if m.voda}
+$\gamma_{k1,w}$ & Zapreminska težina zasićenog zasipa & \VAR{m.gama_k1w|n} & kN/m$^3$ \\
+\hline
+\BLOCK{endif}
+$\gamma_{k2}$ & Zapreminska težina tla ispred zida & \VAR{m.gama_k2|n} & kN/m$^3$ \\
+\hline
+$\phi_{k2}$ & Ugao unutrašnjeg trenja tla ispod temelja & \VAR{m.fi_k2|n(1)} & $^\circ$ \\
+\hline
+$c$ & Kohezija tla ispod temelja & \VAR{m.c|n} & kPa \\
+\hline
+$k_c$ & Deo kohezije koji se uzima kod klizanja & \VAR{m.k_c|n(3)} & - \\
+\hline
+$\sigma_{Rd}$ & Proračunska nosivost tla & \VAR{m.sigma_Rd|n} & kPa \\
+\hline
+$q$ & Korisno opterećenje & \VAR{m.q|n} & kPa \\
+\hline
+$\gamma_c$ & Zapreminska težina betona & \VAR{m.gama_c|n} & kN/m$^3$ \\
+\hline
+\end{tabular}
+\caption{Karakteristike tla i opterećenje}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|}
+\hline
+Parcijalni koeficijenti & Vrednosti \\
+\hline
+Naponi, klizanje i armatura (STR/GEO) & $\gamma_g = \VAR{m.gama_g|n}$, $\gamma_q = \VAR{m.gama_q|n}$, $\gamma_{g,fav} = \VAR{m.gama_g_fav|n}$ \\
+\hline
+Preturanje (EQU), stabilizujuća dejstva & $\gamma_{g,stb} = \VAR{m.gama_g_stb|n}$, $\gamma_{q,stb} = \VAR{m.gama_q_stb|n}$ \\
+\hline
+Preturanje (EQU), destabilizujuća dejstva & $\gamma_{g,dstb} = \VAR{m.gama_g_dstb|n}$, $\gamma_{q,dstb} = \VAR{m.gama_q_dstb|n}$ \\
+\hline
+Ugao trenja kod preturanja, otpornost na klizanje & $\gamma_\phi = \VAR{m.gama_fi_stb|n}$, $\gamma_{R,h} = \VAR{m.gama_rh|n}$ \\
+\hline
+\end{tabular}
+\caption{Parcijalni koeficijenti sigurnosti}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{\VAR{slike.geometrija}}
+\caption{Geometrija potpornog zida sa oznakama}
+\end{figure}
+
+\subsection{Širina pete i temeljne stope}
+
+Uslov široke pete, da bi važila Rankinova teorija:
+
+\begin{align*}
+b_h &\geq h \cdot \tan\left(45^\circ - \frac{\phi_{k1}}{2}\right) = \VAR{m.h|n} \cdot \tan\left(45^\circ - \frac{\VAR{m.fi_k1|n(1)}^\circ}{2}\right) = \VAR{m.bh_min|n} \ \mathrm{m} \\
+b_{h,0} &= B - b - b_t = \VAR{m.B_uneto|n} - \VAR{m.b|n} - \VAR{m.bt|n} = \VAR{m.bh_geom|n} \ \mathrm{m} \quad \VAR{uslov(not m.B_povecano)}
+\end{align*}
+
+\BLOCK{if m.B_povecano}
+Pretpostavljena širina stope nije dovoljna, pa se peta povećava (zaokruženo naviše na 10 cm):
+\BLOCK{else}
+Zadržava se pretpostavljena širina stope:
+\BLOCK{endif}
+
+\begin{align*}
+b_h &= \VAR{m.bh|n} \ \mathrm{m} \\
+B &= b_t + b + b_h = \VAR{m.bt|n} + \VAR{m.b|n} + \VAR{m.bh|n} = \VAR{m.B|n} \ \mathrm{m} \\
+w &= B - b_t - t_s = \VAR{m.B|n} - \VAR{m.bt|n} - \VAR{m.ts|n} = \VAR{m.w|n} \ \mathrm{m} \\
+H &= h + t_b = \VAR{m.h|n} + \VAR{m.tb|n} = \VAR{m.H|n} \ \mathrm{m}
+\end{align*}
+
+\BLOCK{if m.voda}
+\begin{align*}
+h_{w2} &= H - h_{w1} = \VAR{m.H|n} - \VAR{m.hw1|n} = \VAR{m.hw2|n} \ \mathrm{m}
+\end{align*}
+\BLOCK{endif}
+\BLOCK{if m.nagib}
+\begin{align*}
+H_u &= H + w \cdot \tan\beta = \VAR{m.H|n} + \VAR{m.w|n} \cdot \tan \VAR{m.beta_deg|n(1)}^\circ = \VAR{m.Hu|n} \ \mathrm{m} \\
+\sin\beta &= \VAR{sin_b|n(4)}, \qquad \cos\beta = \VAR{cos_b|n(4)}
+\end{align*}
+\BLOCK{endif}
+\BLOCK{if m.kos}
+\begin{align*}
+\tan\alpha_c &= \frac{b - t_s}{h} = \frac{\VAR{m.b|n} - \VAR{m.ts|n}}{\VAR{m.h|n}} = \VAR{m.tan_a|n(4)}
+\end{align*}
+\BLOCK{endif}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{\VAR{slike.sile}}
+\caption{Sile koje deluju na potporni zid (opšti slučaj)}
+\end{figure}
+
+\subsection{Vertikalna opterećenja}
+
+\BLOCK{set hs_o = 'h_{w2}' if m.voda else 'h'}
+Težina zida i stope:
+
+\begin{align*}
+G_{c1} &= h \cdot t_s \cdot \gamma_c = \VAR{m.h|n} \cdot \VAR{m.ts|n} \cdot \VAR{m.gama_c|n} = \VAR{G.Gc1|n} \ \mathrm{kN/m} \\
+\BLOCK{if m.kos}
+G_{c2} &= \frac{(b - t_s) \cdot h}{2} \cdot \gamma_c = \frac{(\VAR{m.b|n} - \VAR{m.ts|n}) \cdot \VAR{m.h|n}}{2} \cdot \VAR{m.gama_c|n} = \VAR{G.Gc2|n} \ \mathrm{kN/m} \\
+\BLOCK{endif}
+G_{c3} &= B \cdot t_b \cdot \gamma_c = \VAR{m.B|n} \cdot \VAR{m.tb|n} \cdot \VAR{m.gama_c|n} = \VAR{G.Gc3|n} \ \mathrm{kN/m}
+\end{align*}
+
+Težina tla:
+
+\begin{align*}
+G_{s1} &= b_t \cdot (D_f - t_b) \cdot \gamma_{k2} = \VAR{m.bt|n} \cdot (\VAR{m.Df|n} - \VAR{m.tb|n}) \cdot \VAR{m.gama_k2|n} = \VAR{G.Gs1|n} \ \mathrm{kN/m} \\
+\BLOCK{if m.kos}
+G_{s2} &= \tan\alpha_c \cdot \frac{\VAR{hs_o}^2}{2} \cdot \gamma_{k1} = \VAR{m.tan_a|n(4)} \cdot \frac{\VAR{m.hs|n}^2}{2} \cdot \VAR{m.gama_k1|n} = \VAR{G.Gs2|n} \ \mathrm{kN/m} \\
+G_{s3} &= (w - \tan\alpha_c \cdot \VAR{hs_o}) \cdot \VAR{hs_o} \cdot \gamma_{k1} = (\VAR{m.w|n} - \VAR{m.tan_a|n(4)} \cdot \VAR{m.hs|n}) \cdot \VAR{m.hs|n} \cdot \VAR{m.gama_k1|n} = \VAR{G.Gs3|n} \ \mathrm{kN/m}
+\BLOCK{else}
+G_{s3} &= w \cdot \VAR{hs_o} \cdot \gamma_{k1} = \VAR{m.w|n} \cdot \VAR{m.hs|n} \cdot \VAR{m.gama_k1|n} = \VAR{G.Gs3|n} \ \mathrm{kN/m}
+\BLOCK{endif}
+\end{align*}
+
+\BLOCK{if m.nagib}
+\begin{align*}
+G_{s4} &= \tan\beta \cdot \frac{w^2}{2} \cdot \gamma_{k1} = \VAR{tan_b|n(4)} \cdot \frac{\VAR{m.w|n}^2}{2} \cdot \VAR{m.gama_k1|n} = \VAR{G.Gs4|n} \ \mathrm{kN/m}
+\end{align*}
+\BLOCK{endif}
+\BLOCK{if m.voda}
+\BLOCK{if m.kos}
+\begin{align*}
+G_{s5} &= \tan\alpha_c \cdot \frac{(h_{w1} - t_b)^2}{2} \cdot \gamma_{k1,w} = \VAR{m.tan_a|n(4)} \cdot \frac{(\VAR{m.hw1|n} - \VAR{m.tb|n})^2}{2} \cdot \VAR{m.gama_k1w|n} = \VAR{G.Gs5|n} \ \mathrm{kN/m}
+\end{align*}
+\BLOCK{endif}
+\begin{align*}
+G_{s6} &= b_h \cdot (h_{w1} - t_b) \cdot \gamma_{k1,w} = \VAR{m.bh|n} \cdot (\VAR{m.hw1|n} - \VAR{m.tb|n}) \cdot \VAR{m.gama_k1w|n} = \VAR{G.Gs6|n} \ \mathrm{kN/m}
+\end{align*}
+
+Uzgon (trougaona raspodela, od nule na prednjoj ivici stope):
+
+\begin{align*}
+W_2 &= \frac{h_{w1} \cdot 9.807 \cdot B}{2} = \frac{\VAR{m.hw1|n} \cdot 9.807 \cdot \VAR{m.B|n}}{2} = \VAR{m.W2|n} \ \mathrm{kN/m}
+\end{align*}
+\BLOCK{endif}
+
+Korisno opterećenje iza zida:
+
+\begin{align*}
+V_q &= q \cdot w = \VAR{m.q|n} \cdot \VAR{m.w|n} = \VAR{m.Vq_tlo|n} \ \mathrm{kN/m}
+\end{align*}
+
+\subsection{Aktivni pritisak tla i pritisak vode}
+
+Pritisak deluje na vertikalnu ravan kroz kraj pete\VAR{', pod uglom $\\beta$ prema horizontali' if m.nagib else ''}. Rankinov koeficijent aktivnog pritiska:
+
+\begin{align*}
+\BLOCK{if m.nagib}
+K_a &= \frac{\cos\beta - \sqrt{\sin^2\phi_{k1} - \sin^2\beta}}{\cos\beta + \sqrt{\sin^2\phi_{k1} - \sin^2\beta}} = \VAR{m.Ka_k|n(3)}
+\BLOCK{else}
+K_a &= \frac{1 - \sin\phi_{k1}}{1 + \sin\phi_{k1}} = \frac{1 - \sin \VAR{m.fi_k1|n(1)}^\circ}{1 + \sin \VAR{m.fi_k1|n(1)}^\circ} = \VAR{m.Ka_k|n(3)}
+\BLOCK{endif}
+\end{align*}
+
+\BLOCK{if m.voda and m.nagib}
+Visina zasipa iznad nivoa vode, u ravni kroz kraj pete: $h_2 = h_{w2} + w \cdot \tan\beta = \VAR{m.h2|n} \ \mathrm{m}$.
+\BLOCK{endif}
+\BLOCK{set h2_o = ('h_2' if m.nagib else 'h_{w2}') if m.voda else ('H_u' if m.nagib else 'H')}
+\BLOCK{set Hu_o = 'H_u' if m.nagib else 'H'}
+
+\begin{align*}
+H_{g1} &= \frac{\gamma_{k1} \cdot \VAR{h2_o}^2 \cdot K_a\VAR{cosb}}{2} = \frac{\VAR{m.gama_k1|n} \cdot \VAR{m.h2|n}^2 \cdot \VAR{m.Ka_k|n(3)}\VAR{cosn}}{2} = \VAR{p.Hg1|n} \ \mathrm{kN/m} \\
+\BLOCK{if m.voda}
+H_{g2} &= \gamma_{k1} \cdot \VAR{h2_o} \cdot K_a\VAR{cosb} \cdot h_{w1} = \VAR{m.gama_k1|n} \cdot \VAR{m.h2|n} \cdot \VAR{m.Ka_k|n(3)}\VAR{cosn} \cdot \VAR{m.hw1|n} = \VAR{p.Hg2|n} \ \mathrm{kN/m} \\
+\gamma' &= \gamma_{k1,w} - 9.807 = \VAR{m.gama_k1w|n} - 9.807 = \VAR{m.gama_prim|n(3)} \ \mathrm{kN/m^3} \\
+H_{g3} &= \frac{\gamma' \cdot h_{w1}^2 \cdot K_a\VAR{cosb}}{2} = \frac{\VAR{m.gama_prim|n(3)} \cdot \VAR{m.hw1|n}^2 \cdot \VAR{m.Ka_k|n(3)}\VAR{cosn}}{2} = \VAR{p.Hg3|n} \ \mathrm{kN/m} \\
+H_w &= \frac{9.807 \cdot h_{w1}^2}{2} = \frac{9.807 \cdot \VAR{m.hw1|n}^2}{2} = \VAR{m.Hw|n} \ \mathrm{kN/m} \\
+\BLOCK{endif}
+H_q &= q \cdot K_a \cdot \VAR{Hu_o}\VAR{cosb} = \VAR{m.q|n} \cdot \VAR{m.Ka_k|n(3)} \cdot \VAR{m.Hu|n}\VAR{cosn} = \VAR{p.Hq|n} \ \mathrm{kN/m}
+\end{align*}
+
+Visine napadnih tačaka iznad temeljne spojnice:
+
+\begin{align*}
+\BLOCK{if m.voda}
+v_{g1} &= h_{w1} + \frac{\VAR{h2_o}}{3} = \VAR{m.hw1|n} + \frac{\VAR{m.h2|n}}{3} = \VAR{krak.Hg1|n(3)} \ \mathrm{m} \\
+v_{g2} &= \frac{h_{w1}}{2} = \VAR{krak.Hg2|n(3)} \ \mathrm{m}, \qquad v_{g3} = v_w = \frac{h_{w1}}{3} = \VAR{krak.Hg3|n(3)} \ \mathrm{m} \\
+\BLOCK{else}
+v_{g1} &= \frac{\VAR{h2_o}}{3} = \frac{\VAR{m.h2|n}}{3} = \VAR{krak.Hg1|n(3)} \ \mathrm{m} \\
+\BLOCK{endif}
+v_q &= \frac{\VAR{Hu_o}}{2} = \frac{\VAR{m.Hu|n}}{2} = \VAR{krak.Hq|n(3)} \ \mathrm{m}
+\end{align*}
+
+\subsection{Svođenje opterećenja na težište temeljne spojnice}
+
+Moment oko težišta $T$ je pozitivan u smeru preturanja. Krak težine prema $T$ je $r = B/2 - x$, gde je $x$ rastojanje od prednje ivice $O$.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|l|c|c|c|c|c|}
+\hline
+Sila & Opis & $G$ [kN/m] & $x$ [m] & $r$ [m] & $G \cdot r$ [kNm/m] & $G \cdot x$ [kNm/m] \\
+\hline
+\BLOCK{for t in tezine}
+$\VAR{t.ime}$ & \VAR{t.opis} & \VAR{t.G|n} & \VAR{t.x|n(3)} & \VAR{t.r|n(3, False)} & \VAR{t.M|n(2, False)} & \VAR{(t.G*t.x)|n} \\
+\hline
+\BLOCK{endfor}
+$\Sigma$ & & \VAR{m.sum_G|n} & & & \VAR{m.Mg_tezine|n(2, False)} & \VAR{m.M_tezine_O|n} \\
+\hline
+\end{tabular}
+\caption{Težine zida i tla sa momentima oko tačaka $T$ i $O$}
+\end{table}
+
+\BLOCK{set Hgo = '\\Sigma H_g' if m.voda else 'H_{g1}'}
+\BLOCK{if m.voda}
+\begin{align*}
+\Sigma H_g &= H_{g1} + H_{g2} + H_{g3} = \VAR{p.Hg1|n} + \VAR{p.Hg2|n} + \VAR{p.Hg3|n} = \VAR{m.sum_Hg|n} \ \mathrm{kN/m}
+\end{align*}
+\BLOCK{endif}
+
+Stalno opterećenje:
+
+\begin{align*}
+V_g &= \Sigma G\VAR{' + ' ~ Hgo ~ ' \\cdot \\sin\\beta' if m.nagib else ''}\VAR{' - W_2' if m.voda else ''} = \VAR{m.sum_G|n}\BLOCK{if m.nagib} + \VAR{m.sum_Hg|n} \cdot \VAR{sin_b|n(4)}\BLOCK{endif}\BLOCK{if m.voda} - \VAR{m.W2|n}\BLOCK{endif} = \VAR{m.Vg|n} \ \mathrm{kN/m} \\
+H_g &= \VAR{Hgo}\VAR{cosb}\VAR{' + H_w' if m.voda else ''} = \VAR{m.sum_Hg|n}\VAR{cosn}\BLOCK{if m.voda} + \VAR{m.Hw|n}\BLOCK{endif} = \VAR{m.Hg_h|n} \ \mathrm{kN/m}
+\end{align*}
+
+\begin{align*}
+M_{g,G} &= \Sigma (G \cdot r) = \VAR{m.Mg_tezine|n} \ \mathrm{kNm/m} \\
+\BLOCK{if m.voda}
+M_{g,H} &= (H_{g1} \cdot v_{g1} + H_{g2} \cdot v_{g2} + H_{g3} \cdot v_{g3})\VAR{cosb} + H_w \cdot v_w \\
+M_{g,H} &= (\VAR{p.Hg1|n} \cdot \VAR{krak.Hg1|n(3)} + \VAR{p.Hg2|n} \cdot \VAR{krak.Hg2|n(3)} + \VAR{p.Hg3|n} \cdot \VAR{krak.Hg3|n(3)})\VAR{cosn} + \VAR{m.Hw|n} \cdot \VAR{krak.Hw|n(3)} = \VAR{m.Mg_horiz|n} \ \mathrm{kNm/m} \\
+M_{g,W} &= W_2 \cdot \left(\frac{2 \cdot B}{3} - \frac{B}{2}\right) = \VAR{m.W2|n} \cdot \frac{\VAR{m.B|n}}{6} = \VAR{m.Mg_uzgon|n} \ \mathrm{kNm/m} \\
+\BLOCK{else}
+M_{g,H} &= H_{g1}\VAR{cosb} \cdot v_{g1} = \VAR{p.Hg1|n}\VAR{cosn} \cdot \VAR{krak.Hg1|n(3)} = \VAR{m.Mg_horiz|n} \ \mathrm{kNm/m} \\
+\BLOCK{endif}
+\BLOCK{if m.nagib}
+M_{g,V} &= \VAR{Hgo} \cdot \sin\beta \cdot \frac{B}{2} = \VAR{m.sum_Hg|n} \cdot \VAR{sin_b|n(4)} \cdot \frac{\VAR{m.B|n}}{2} = \VAR{m.Mg_vert|n} \ \mathrm{kNm/m} \\
+\BLOCK{endif}
+M_g &= M_{g,G} + M_{g,H}\VAR{' + M_{g,W}' if m.voda else ''}\VAR{' - M_{g,V}' if m.nagib else ''} = \VAR{m.Mg_tezine|n} + \VAR{m.Mg_horiz|n}\BLOCK{if m.voda} + \VAR{m.Mg_uzgon|n}\BLOCK{endif}\BLOCK{if m.nagib} - \VAR{m.Mg_vert|n}\BLOCK{endif} = \VAR{m.Mg|n} \ \mathrm{kNm/m}
+\end{align*}
+
+Korisno opterećenje (krak sile $V_q$ je $r_q = B/2 - w/2 = \VAR{m.r_q|n(3)} \ \mathrm{m}$, iza težišta):
+
+\begin{align*}
+\BLOCK{if m.nagib}
+V_{q,u} &= V_q + H_q \cdot \sin\beta = \VAR{m.Vq_tlo|n} + \VAR{p.Hq|n} \cdot \VAR{sin_b|n(4)} = \VAR{m.Vq|n} \ \mathrm{kN/m} \\
+H_{q,u} &= H_q \cdot \cos\beta = \VAR{p.Hq|n} \cdot \VAR{cos_b|n(4)} = \VAR{m.Hq_h|n} \ \mathrm{kN/m} \\
+M_q &= H_{q,u} \cdot v_q - H_q \cdot \sin\beta \cdot \frac{B}{2} - V_q \cdot r_q \\
+M_q &= \VAR{m.Hq_h|n} \cdot \VAR{krak.Hq|n(3)} - \VAR{p.Hq|n} \cdot \VAR{sin_b|n(4)} \cdot \frac{\VAR{m.B|n}}{2} - \VAR{m.Vq_tlo|n} \cdot \VAR{m.r_q|n(3)} = \VAR{m.Mq|n} \ \mathrm{kNm/m}
+\BLOCK{else}
+V_{q,u} &= V_q = \VAR{m.Vq|n} \ \mathrm{kN/m}, \qquad H_{q,u} = H_q = \VAR{m.Hq_h|n} \ \mathrm{kN/m} \\
+M_q &= H_q \cdot v_q - V_q \cdot r_q = \VAR{p.Hq|n} \cdot \VAR{krak.Hq|n(3)} - \VAR{m.Vq_tlo|n} \cdot \VAR{m.r_q|n(3)} = \VAR{m.Mq|n} \ \mathrm{kNm/m}
+\BLOCK{endif}
+\end{align*}
+
+\subsection{Kontrola napona u temeljnoj spojnici}
+
+\begin{align*}
+V_{Ed} &= \gamma_g \cdot V_g + \gamma_q \cdot V_{q,u} = \VAR{m.gama_g|n} \cdot \VAR{m.Vg|n} + \VAR{m.gama_q|n} \cdot \VAR{m.Vq|n} = \VAR{m.VEd|n} \ \mathrm{kN/m} \\
+M_{Ed} &= \gamma_g \cdot M_g + \gamma_q \cdot M_q = \VAR{m.gama_g|n} \cdot \VAR{m.Mg|n} + \VAR{m.gama_q|n} \cdot \VAR{m.Mq|n} = \VAR{m.MEd|n} \ \mathrm{kNm/m} \\
+F &= B \cdot 1 = \VAR{m.F|n} \ \mathrm{m^2}, \qquad W = \frac{B^2 \cdot 1}{6} = \frac{\VAR{m.B|n}^2}{6} = \VAR{m.W|n(3)} \ \mathrm{m^3} \\
+\sigma_{max} &= \frac{V_{Ed}}{F} + \frac{M_{Ed}}{W} = \frac{\VAR{m.VEd|n}}{\VAR{m.F|n}} + \frac{\VAR{m.MEd|n}}{\VAR{m.W|n(3)}} = \VAR{m.sigma_max|n} \ \mathrm{kPa} \\
+\sigma_{min} &= \frac{V_{Ed}}{F} - \frac{M_{Ed}}{W} = \frac{\VAR{m.VEd|n}}{\VAR{m.F|n}} - \frac{\VAR{m.MEd|n}}{\VAR{m.W|n(3)}} = \VAR{m.sigma_min|n} \ \mathrm{kPa}
+\end{align*}
+
+\begin{align*}
+\sigma_{max} &\leq \sigma_{Rd} \\
+\VAR{m.sigma_max|n} &\leq \VAR{m.sigma_Rd|n} \quad \VAR{kontrola(k.sigma_max)}
+\end{align*}
+
+\begin{align*}
+\sigma_{min} &\geq 0 \\
+\VAR{m.sigma_min|n} &\geq 0 \quad \VAR{kontrola(k.sigma_min)}
+\end{align*}
+
+\subsection{Kontrola na preturanje}
+
+Momenti se računaju oko prednje ivice stope $O$, sa redukovanim uglom unutrašnjeg trenja:
+
+\begin{align*}
+\phi_{d,stb} &= \arctan\left(\frac{\tan\phi_{k1}}{\gamma_\phi}\right) = \arctan\left(\frac{\tan \VAR{m.fi_k1|n(1)}^\circ}{\VAR{m.gama_fi_stb|n}}\right) = \VAR{m.fi_stb_deg|n}^\circ \quad \Rightarrow \quad K_{a,stb} = \VAR{m.Ka_stb|n(3)}
+\end{align*}
+
+Pritisci tla sa koeficijentom $K_{a,stb}$:
+
+\begin{align*}
+\BLOCK{if m.voda}
+H_{g1,stb} &= \VAR{ps.Hg1|n} \ \mathrm{kN/m}, \qquad H_{g2,stb} = \VAR{ps.Hg2|n} \ \mathrm{kN/m} \\
+H_{g3,stb} &= \VAR{ps.Hg3|n} \ \mathrm{kN/m}, \qquad H_{q,stb} = \VAR{ps.Hq|n} \ \mathrm{kN/m}
+\BLOCK{else}
+H_{g1,stb} &= \VAR{ps.Hg1|n} \ \mathrm{kN/m}, \qquad H_{q,stb} = \VAR{ps.Hq|n} \ \mathrm{kN/m}
+\BLOCK{endif}
+\end{align*}
+
+Stabilizujući moment (korisno opterećenje je povoljno, $\gamma_{q,stb} = 0$):
+
+\begin{align*}
+\BLOCK{if m.nagib}
+M_{Ed,stb} &= \gamma_{g,stb} \cdot \left[\Sigma (G \cdot x) + \VAR{'\\Sigma H_{g,stb}' if m.voda else 'H_{g1,stb}'} \cdot \sin\beta \cdot B\right] \\
+M_{Ed,stb} &= \VAR{m.gama_g_stb|n} \cdot \left[\VAR{m.M_tezine_O|n} + \VAR{m.sum_Hg_stb|n} \cdot \VAR{sin_b|n(4)} \cdot \VAR{m.B|n}\right] = \VAR{m.M_stb|n} \ \mathrm{kNm/m}
+\BLOCK{else}
+M_{Ed,stb} &= \gamma_{g,stb} \cdot \Sigma (G \cdot x) = \VAR{m.gama_g_stb|n} \cdot \VAR{m.M_tezine_O|n} = \VAR{m.M_stb|n} \ \mathrm{kNm/m}
+\BLOCK{endif}
+\end{align*}
+
+Destabilizujući moment:
+
+\begin{align*}
+\BLOCK{if m.voda}
+M_{H,dstb} &= (H_{g1,stb} \cdot v_{g1} + H_{g2,stb} \cdot v_{g2} + H_{g3,stb} \cdot v_{g3})\VAR{cosb} + H_w \cdot v_w \\
+M_{H,dstb} &= (\VAR{ps.Hg1|n} \cdot \VAR{krak.Hg1|n(3)} + \VAR{ps.Hg2|n} \cdot \VAR{krak.Hg2|n(3)} + \VAR{ps.Hg3|n} \cdot \VAR{krak.Hg3|n(3)})\VAR{cosn} + \VAR{m.Hw|n} \cdot \VAR{krak.Hw|n(3)} = \VAR{(m.Mg_dstb - m.W2*2/3*m.B)|n} \ \mathrm{kNm/m} \\
+M_{W,dstb} &= W_2 \cdot \frac{2 \cdot B}{3} = \VAR{m.W2|n} \cdot \frac{2 \cdot \VAR{m.B|n}}{3} = \VAR{(m.W2*2/3*m.B)|n} \ \mathrm{kNm/m} \\
+M_{g,dstb} &= M_{H,dstb} + M_{W,dstb} = \VAR{m.Mg_dstb|n} \ \mathrm{kNm/m} \\
+\BLOCK{else}
+M_{g,dstb} &= H_{g1,stb}\VAR{cosb} \cdot v_{g1} = \VAR{ps.Hg1|n}\VAR{cosn} \cdot \VAR{krak.Hg1|n(3)} = \VAR{m.Mg_dstb|n} \ \mathrm{kNm/m} \\
+\BLOCK{endif}
+M_{q,dstb} &= H_{q,stb}\VAR{cosb} \cdot v_q = \VAR{ps.Hq|n}\VAR{cosn} \cdot \VAR{krak.Hq|n(3)} = \VAR{m.Mq_dstb|n} \ \mathrm{kNm/m} \\
+M_{Ed,dstb} &= \gamma_{g,dstb} \cdot M_{g,dstb} + \gamma_{q,dstb} \cdot M_{q,dstb} = \VAR{m.gama_g_dstb|n} \cdot \VAR{m.Mg_dstb|n} + \VAR{m.gama_q_dstb|n} \cdot \VAR{m.Mq_dstb|n} = \VAR{m.M_dstb|n} \ \mathrm{kNm/m}
+\end{align*}
+
+\begin{align*}
+M_{Ed,dstb} &\leq M_{Ed,stb} \\
+\VAR{m.M_dstb|n} &\leq \VAR{m.M_stb|n} \quad \VAR{kontrola(k.preturanje)}
+\end{align*}
+
+\subsection{Kontrola na klizanje}
+
+Korisno opterećenje iza zida je povoljno za otpornost na klizanje, pa se u $V_d$ ne uzima u obzir:
+
+\begin{align*}
+\BLOCK{if m.voda}
+V_d &= \gamma_{g,fav} \cdot (V_g + W_2) - \gamma_g \cdot W_2 = \VAR{m.gama_g_fav|n} \cdot (\VAR{m.Vg|n} + \VAR{m.W2|n}) - \VAR{m.gama_g|n} \cdot \VAR{m.W2|n} = \VAR{m.Vd_kl|n} \ \mathrm{kN/m} \\
+\BLOCK{else}
+V_d &= \gamma_{g,fav} \cdot V_g = \VAR{m.gama_g_fav|n} \cdot \VAR{m.Vg|n} = \VAR{m.Vd_kl|n} \ \mathrm{kN/m} \\
+\BLOCK{endif}
+H_{Rd} &= \frac{V_d \cdot \tan\phi_{k2} + k_c \cdot c \cdot B}{\gamma_{R,h}} = \frac{\VAR{m.Vd_kl|n} \cdot \tan \VAR{m.fi_k2|n(1)}^\circ + \VAR{m.k_c|n(3)} \cdot \VAR{m.c|n} \cdot \VAR{m.B|n}}{\VAR{m.gama_rh|n}} = \VAR{m.HRd|n} \ \mathrm{kN/m} \\
+H_d &= \gamma_g \cdot H_g + \gamma_q \cdot H_{q,u} = \VAR{m.gama_g|n} \cdot \VAR{m.Hg_h|n} + \VAR{m.gama_q|n} \cdot \VAR{m.Hq_h|n} = \VAR{m.Hd|n} \ \mathrm{kN/m}
+\end{align*}
+
+\begin{align*}
+H_d &\leq H_{Rd} \\
+\VAR{m.Hd|n} &\leq \VAR{m.HRd|n} \quad \VAR{kontrola(k.klizanje)}
+\end{align*}
+
+\BLOCK{if r.sve}
+\subsection{Dimenzionisanje zida u uklještenju}
+
+Moment u preseku na gornjoj ivici stope, od horizontalnih pritisaka iznad tog preseka:
+
+\BLOCK{if m.voda}
+\begin{align*}
+h_v &= h_{w1} - t_b = \VAR{m.hw1|n} - \VAR{m.tb|n} = \VAR{z.hv|n} \ \mathrm{m} \\
+H_{g1,z} &= \frac{\gamma_{k1} \cdot \VAR{h2_o}^2 \cdot K_a\VAR{cosb}}{2} = \VAR{z.Hg1|n} \ \mathrm{kN/m}, \qquad H_{g2,z} = \gamma_{k1} \cdot \VAR{h2_o} \cdot K_a\VAR{cosb} \cdot h_v = \VAR{z.Hg2|n} \ \mathrm{kN/m} \\
+H_{g3,z} &= \frac{\gamma' \cdot h_v^2 \cdot K_a\VAR{cosb}}{2} = \VAR{z.Hg3|n} \ \mathrm{kN/m}, \qquad H_{w,z} = \frac{9.807 \cdot h_v^2}{2} = \VAR{z.Hw|n} \ \mathrm{kN/m} \\
+M_{g,z} &= \left[H_{g1,z} \cdot \left(h_v + \frac{\VAR{h2_o}}{3}\right) + H_{g2,z} \cdot \frac{h_v}{2} + H_{g3,z} \cdot \frac{h_v}{3}\right]\VAR{cosb} + H_{w,z} \cdot \frac{h_v}{3} \\
+M_{g,z} &= \left[\VAR{z.Hg1|n} \cdot \VAR{(z.hv + z.h1/3)|n(3)} + \VAR{z.Hg2|n} \cdot \VAR{(z.hv/2)|n(3)} + \VAR{z.Hg3|n} \cdot \VAR{(z.hv/3)|n(3)}\right]\VAR{cosn} + \VAR{z.Hw|n} \cdot \VAR{(z.hv/3)|n(3)} = \VAR{z.Mg|n} \ \mathrm{kNm/m}
+\end{align*}
+\BLOCK{else}
+\begin{align*}
+h_z &= \VAR{Hu_o} - t_b = \VAR{m.Hu|n} - \VAR{m.tb|n} = \VAR{z.h1|n} \ \mathrm{m} \\
+H_{g1,z} &= \frac{\gamma_{k1} \cdot h_z^2 \cdot K_a\VAR{cosb}}{2} = \frac{\VAR{m.gama_k1|n} \cdot \VAR{z.h1|n}^2 \cdot \VAR{m.Ka_k|n(3)}\VAR{cosn}}{2} = \VAR{z.Hg1|n} \ \mathrm{kN/m} \\
+M_{g,z} &= H_{g1,z}\VAR{cosb} \cdot \frac{h_z}{3} = \VAR{z.Hg1|n}\VAR{cosn} \cdot \frac{\VAR{z.h1|n}}{3} = \VAR{z.Mg|n} \ \mathrm{kNm/m}
+\end{align*}
+\BLOCK{endif}
+
+\begin{align*}
+\BLOCK{if m.voda}
+h_z &= \VAR{Hu_o} - t_b = \VAR{m.Hu|n} - \VAR{m.tb|n} = \VAR{z.hq|n} \ \mathrm{m} \\
+\BLOCK{endif}
+H_{q,z} &= q \cdot K_a \cdot h_z\VAR{cosb} = \VAR{m.q|n} \cdot \VAR{m.Ka_k|n(3)} \cdot \VAR{z.hq|n}\VAR{cosn} = \VAR{z.Hq|n} \ \mathrm{kN/m} \\
+M_{q,z} &= H_{q,z}\VAR{cosb} \cdot \frac{h_z}{2} = \VAR{z.Hq|n}\VAR{cosn} \cdot \frac{\VAR{z.hq|n}}{2} = \VAR{z.Mq|n} \ \mathrm{kNm/m} \\
+M_{Ed,z} &= \gamma_g \cdot M_{g,z} + \gamma_q \cdot M_{q,z} = \VAR{m.gama_g|n} \cdot \VAR{z.Mg|n} + \VAR{m.gama_q|n} \cdot \VAR{z.Mq|n} = \VAR{z.MEd|n} \ \mathrm{kNm/m}
+\end{align*}
+
+Potrebna armatura (pretpostavljeno $d_1 = 5 \ \mathrm{cm}$, krak unutrašnjih sila $0.9 \cdot d$):
+
+\begin{align*}
+d &= t_s - d_1 = \VAR{(m.ts*100)|n(1)} - 5.0 = \VAR{(z.d*100)|n(1)} \ \mathrm{cm} \\
+A_{s1} &= \frac{M_{Ed,z}}{0.9 \cdot d \cdot f_{yd}} = \frac{\VAR{z.MEd|n} \cdot 10^4}{0.9 \cdot \VAR{z.d|n(3)} \cdot 434.8 \cdot 10^3} = \VAR{z.As1|n} \ \mathrm{cm^2/m}
+\end{align*}
+\BLOCK{endif}
+
+\subsection{Zaključak}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|}
+\hline
+Kontrola & Uslov & Ishod \\
+\hline
+Najveći napon u temeljnoj spojnici & $\VAR{m.sigma_max|n} \leq \VAR{m.sigma_Rd|n}$ kPa & \VAR{'zadovoljava' if k.sigma_max else 'ne zadovoljava'} \\
+\hline
+Najmanji napon u temeljnoj spojnici & $\VAR{m.sigma_min|n} \geq 0$ kPa & \VAR{'zadovoljava' if k.sigma_min else 'ne zadovoljava'} \\
+\hline
+Preturanje & $\VAR{m.M_dstb|n} \leq \VAR{m.M_stb|n}$ kNm/m & \VAR{'zadovoljava' if k.preturanje else 'ne zadovoljava'} \\
+\hline
+Klizanje & $\VAR{m.Hd|n} \leq \VAR{m.HRd|n}$ kN/m & \VAR{'zadovoljava' if k.klizanje else 'ne zadovoljava'} \\
+\hline
+\end{tabular}
+\caption{Rekapitulacija kontrola potpornog zida \VAR{naziv|tex}}
+\end{table}
+
+\BLOCK{if r.sve}
+Potporni zid \VAR{naziv|tex} širine temelja $B = \VAR{m.B|n} \ \mathrm{m}$ zadovoljava sve kontrole. Potrebna armatura zida u uklještenju je $A_{s1} = \VAR{z.As1|n} \ \mathrm{cm^2/m}$.
+\BLOCK{else}
+\textbf{Potporni zid \VAR{naziv|tex} ne zadovoljava sve kontrole.} Potrebno je promeniti dimenzije zida; dimenzionisanje armature se ne sprovodi.
+\BLOCK{endif}
+
+%% ---- KRAJ PRORACUNA ----
+
+\end{document}

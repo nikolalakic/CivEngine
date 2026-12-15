@@ -525,3 +525,150 @@ class ShearDrawing(_SectionDrawing):
         self.vdim(48, [y1, y2], ["h"])
         self.vdim(285, [y1, yd, y2], ["d", "d1"])
         self.hdim(600, [x1, x2], ["b"])
+
+
+class _RetainingWallBase(_SectionDrawing):
+    """Zajednička geometrija potpornog zida: kosa zadnja strana i nagnut teren (opšti slučaj)."""
+
+    XO, XZ1, XZ2, XZ3, XP = 170, 250, 298, 330, 620   # ivica O, zid (prednja, vrh, dno), kraj pete
+    YV, YT, YS, YD = 150, 85, 520, 590                # vrh zida, teren na kraju pete, gornja i donja ivica stope
+    YW, YF = 370, 440                                 # nivo vode, teren ispred zida
+
+    def isprekidana(self, x1, y1, x2, y2, crta=14, razmak=8):
+        L = math.hypot(x2 - x1, y2 - y1)
+        s = 0
+        while s < L:
+            k = min(s + crta, L)
+            self.line(x1 + (x2 - x1) * s / L, y1 + (y2 - y1) * s / L,
+                      x1 + (x2 - x1) * k / L, y1 + (y2 - y1) * k / L)
+            s += crta + razmak
+
+    def strelica(self, x1, y1, x2, y2, glava=11):
+        """Strelica od (x1, y1) do (x2, y2)."""
+        self.line(x1, y1, x2, y2)
+        u = math.atan2(y2 - y1, x2 - x1)
+        for d in (0.45, -0.45):
+            self.line(x2, y2, x2 - glava * math.cos(u + d), y2 - glava * math.sin(u + d))
+
+    def teren_y(self, x):
+        return self.YV + (self.YT - self.YV) * (x - self.XZ2) / (self.XP - self.XZ2)
+
+    def zid(self):
+        self._set_pen(self._pen_w * 1.8)
+        self.polygon([(self.XO, self.YD), (self.XO, self.YS), (self.XZ1, self.YS), (self.XZ1, self.YV),
+                      (self.XZ2, self.YV), (self.XZ3, self.YS), (self.XP, self.YS), (self.XP, self.YD)])
+        self._set_pen()
+        self.line(self.XZ2, self.YV, self.XP, self.YT)
+        self.line(self.XO - 60, self.YF, self.XZ1, self.YF)
+
+    def voda(self):
+        x = self.XZ2 + (self.XZ3 - self.XZ2) * (self.YW - self.YV) / (self.YS - self.YV)
+        self.isprekidana(x, self.YW, self.XP, self.YW)
+
+    def korisno(self):
+        """Opterećenje q iznad terena."""
+        d = 34
+        self.line(self.XZ2, self.YV - d, self.XP, self.YT - d)
+        for i in range(7):
+            x = self.XZ2 + (self.XP - self.XZ2) * i / 6
+            self.strelica(x, self.teren_y(x) - d, x, self.teren_y(x), glava=8)
+
+
+class RetainingWallDrawing(_RetainingWallBase):
+    """Potporni zid: geometrija, tlo, voda i opterećenje."""
+
+    LOGICAL_W = 760
+    LOGICAL_H = 720
+    FONT_SIZE = 22
+
+    def draw(self):
+        self.zid()
+        self.voda()
+        self.korisno()
+        self.text(455, 70, "q")
+
+        # Nagib terena
+        self.isprekidana(self.XZ2, self.YV, 470, self.YV, 8, 6)
+        self.text(482, self.YV, "β", valign="center")
+
+        # Tlo
+        self.text(470, 225, "γ_{k1}, φ_{k1}", size=26, valign="center")
+        self.text(425, self.YW, "hw1 — nivo vode", size=19)
+        self.text(470, 445, "γ_{k1,w}", size=26, valign="center")
+        self.text(128, self.YF + 4, "γ_{k2}", valign="top")
+        self.text(395, 655, "γ_{k2}, φ_{k2}, c, σ_{Rd}", valign="top")
+        self.text(self.XO - 14, self.YD + 2, "O", valign="top")
+
+        # Kote
+        self.vdim(40, [self.YV, self.YD], ["H"])
+        self.vdim(92, [self.YF, self.YD], ["Df"])
+        self.vdim(678, [self.YV, self.YS, self.YD], ["h", "tb"])
+        self.vdim(732, [self.YV, self.YW, self.YD], ["hw2", "hw1"])
+        self.hdim(self.YV - 22, [self.XZ1, self.XZ2], [])
+        self.text(220, self.YV - 22, "ts", valign="center")
+        self.hdim(555, [self.XO, self.XZ1, self.XZ3, self.XP], ["bt", "b", "bh"])
+        self.hdim(635, [self.XO, self.XP], ["B"])
+
+
+class RetainingWallLoadsDrawing(_RetainingWallBase):
+    """Sile na potporni zid: težine, pritisci tla i vode, uzgon."""
+
+    LOGICAL_W = 1080
+    LOGICAL_H = 740
+    FONT_SIZE = 21
+
+    def _tezina(self, x, y, ime, dx=0):
+        self.strelica(x, y - 34, x, y)
+        self.text(x + dx, y, ime, valign="top")
+
+    def draw(self):
+        self.zid()
+        self.voda()
+        self.korisno()
+        self.isprekidana(self.XP, self.YT, self.XP, self.YS)
+        self.isprekidana(self.XZ2, self.YV, self.XP, self.YV, 5, 6)
+        # Granica tla iznad kosine
+        self.isprekidana(self.XZ3, self.YS, self.XZ3, self.YV, 5, 6)
+
+        self._tezina(274, 300, "G_{c1}")
+        self._tezina(310, 490, "", 0)
+        self.text(286, 482, "G_{c2}", size=18, valign="center")
+        self._tezina(440, 558, "G_{c3}", 0)
+        self._tezina(210, 490, "G_{s1}")
+        self._tezina(345, 225, "G_{s2}", 14)
+        self._tezina(470, 290, "G_{s3}")
+        self._tezina(540, 144, "", 0)
+        self.text(566, 124, "G_{s4}", size=18, valign="center")
+        self._tezina(368, 440, "G_{s5}", 12)
+        self._tezina(490, 465, "G_{s6}")
+        self.text(455, 70, "V_q")
+
+        # Pritisak tla na vertikalnu ravan kroz kraj pete (pod uglom β)
+        self.line(self.XP, self.YT, 685, self.YW)
+        self.line(685, self.YW, 735, self.YD)
+        self.line(self.XP, self.YD, 735, self.YD)
+        self.isprekidana(685, self.YW, 685, self.YD, 6, 5)
+        self.isprekidana(self.XP, self.YW, 685, self.YW, 6, 5)
+        n = 0.2
+        for x, y, ime in ((self.XP, 275, "H_{g1}"), (self.XP, 455, "H_{g2}"), (685, 517, "H_{g3}")):
+            self.strelica(x + 95, y - 95 * n, x, y)
+            self.text(x + 122, y - 95 * n, ime, valign="center")
+        # Pritisak od q
+        self.box(845, self.YT, 875, self.YD)
+        self.strelica(920, 322, 875, 331)
+        self.text(944, 320, "H_q", valign="center")
+        # Pritisak vode
+        self.polygon([(970, self.YW), (970, self.YD), (1035, self.YD)])
+        self.strelica(1045, 517, 970, 517)
+        self.text(1050, 505, "H_w")
+
+        # Uzgon i tačke O i T
+        xT = (self.XO + self.XP) / 2
+        self.bar(self.XO, self.YD, 6)
+        self.bar(xT, self.YD, 6)
+        self.text(self.XO - 18, self.YD, "O", valign="center")
+        self.text(xT + 4, self.YD + 4, "T", valign="top")
+        self.polygon([(self.XO, 640), (self.XP, 640), (self.XP, 705)])
+        xw = self.XO + 2 / 3 * (self.XP - self.XO)
+        self.strelica(xw, 683, xw, 642)
+        self.text(xw + 24, 654, "W_2", valign="top", size=18)

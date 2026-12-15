@@ -104,6 +104,20 @@ def razbij_align(tex):
     return _ALIGN_RE.sub(zameni, tex)
 
 
+_JEDINICA_RE = re.compile(r'\\mathrm\{([^{}]*/[^{}]*)\}')
+
+
+def jedinice_kao_tekst(tex):
+    """Jedinice koje LibreOffice u formuli prikazuje kao '¿' pišu se kao običan tekst.
+
+    To su kosa crta (\\mathrm{kN/m} -> \\text{kN/m}) i izložilac bez osnove (m$^3$ -> m³).
+    """
+    for izvor, znak in (('$^2$', '²'), ('$^3$', '³'), (r'$^\circ$', '°')):
+        tex = tex.replace(izvor, znak)
+    return _JEDINICA_RE.sub(
+        lambda m: r'\text{' + m.group(1).replace('^2', '²').replace('^3', '³') + '}', tex)
+
+
 def _environment(fmt):
     env = jinja2.Environment(
         loader=jinja2.FileSystemLoader(TEMPLATE_DIR),
@@ -230,7 +244,7 @@ class LatexReport:
         with open(tex_path, encoding='UTF-8') as f:
             tex = f.read()
         with open(tex_path, 'w', encoding='UTF-8') as f:
-            f.write(razbij_align(tex))
+            f.write(jedinice_kao_tekst(razbij_align(tex)))
         try:
             pypandoc.convert_file(tex_path, fmt, format='latex', outputfile=output_path,
                                   extra_args=['--resource-path', work], cworkdir=work)

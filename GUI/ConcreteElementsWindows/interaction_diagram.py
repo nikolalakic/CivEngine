@@ -3,6 +3,7 @@ import math
 import numpy as np
 from PyQt6.QtCore import Qt
 from GUI.ConcreteElementsWindows.section_drawings import InteractionDiagramDrawing
+from GUI.ConcreteElementsWindows.docs_link import DocsLink
 from GUI.ConcreteElementsWindows.report_buttons import ReportButtons
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout,
                              QFormLayout, QLabel, QLineEdit, QPushButton)
@@ -460,6 +461,7 @@ class Window(QWidget):
         # Dugmići za izveštaj
         self.izvestaj_dugmici = ReportButtons(self.napravi_izvestaj, 'Dijagram_interakcije')
         self.ulazni_podaci_layout.addRow(self.izvestaj_dugmici)
+        self.ulazni_podaci_layout.addRow(DocsLink('dijagram_interakcije.md'))
 
         # Kreiranje vertikalnog layout-a za sliku (desna strana)
         self.slika_layout = QVBoxLayout()

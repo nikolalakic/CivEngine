@@ -20,6 +20,7 @@ Svaka stranica je organizovana na isti način:
 | Smicanje | [smicanje.md](smicanje.md) | [`shear.py`](../GUI/ConcreteElementsWindows/shear.py) |
 | Utezanje stuba | [utezanje_stuba.md](utezanje_stuba.md) | [`column_bracing.py`](../GUI/ConcreteElementsWindows/column_bracing.py) |
 | Utezanje zida | [utezanje_zida.md](utezanje_zida.md) | [`wall_bracing.py`](../GUI/ConcreteElementsWindows/wall_bracing.py) |
+| Potporni zid | [potporni_zid.md](potporni_zid.md) | [`retaining_wall.py`](../GUI/ConcreteElementsWindows/retaining_wall.py) |
 | Izveštaji (PDF / Word / LibreOffice / LaTeX) | [izvestaji.md](izvestaji.md) | [`LatexScripts/`](../LatexScripts) |
 
 ## Zajedničke osnove
@@ -95,7 +96,7 @@ Kod zidova se $q_0$ zamenjuje sa $q_0 \cdot M_{Ed}/M_{Rd}$ (**5.4.3.4.2(2)**); d
 
 ## Jedinice i oznake
 
-- Dimenzije preseka se u GUI unose u **cm**, armatura u **cm²**, sile u **kN**, momenti u **kNm**, $f_{ck}$ u **MPa**.
+- Dimenzije preseka se u GUI unose u **cm** (potporni zid: u **m**), armatura u **cm²**, sile u **kN**, momenti u **kNm**, $f_{ck}$ u **MPa**.
 - Aksijalna sila je **pozitivna za pritisak**.
 - Dilatacije se prikazuju u **‰**.
 
@@ -103,5 +104,6 @@ Kod zidova se $q_0$ zamenjuje sa $q_0 \cdot M_{Ed}/M_{Rd}$ (**5.4.3.4.2(2)**); d
 
 - SRPS EN 1992-1-1 (EN 1992-1-1:2004), Evrokod 2: Projektovanje betonskih konstrukcija — Deo 1-1: Opšta pravila i pravila za zgrade.
 - SRPS EN 1998-1 (EN 1998-1:2004), Evrokod 8: Projektovanje seizmički otpornih konstrukcija — Deo 1: Opšta pravila, seizmička dejstva i pravila za zgrade.
-- Brojevi članova i izraza u ovoj dokumentaciji odnose se na EN 1992-1-1:2004 i EN 1998-1:2004.
+- SRPS EN 1997-1 (EN 1997-1:2004), Evrokod 7: Geotehničko projektovanje — Deo 1: Opšta pravila.
+- Brojevi članova i izraza u ovoj dokumentaciji odnose se na EN 1992-1-1:2004, EN 1997-1:2004 i EN 1998-1:2004.
 - Važeći nacionalni aneksi (vrednosti $\alpha_{cc}$, $\gamma_c$, $\gamma_s$, $q_0$, $T_C$).
